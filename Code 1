@@ -1,0 +1,91 @@
+import { useState } from "react";
+
+function App() {
+  const [carName, setCarName] = useState("");
+  const [variant, setVariant] = useState("");
+  const [mileage, setMileage] = useState("");
+  const [fuelPrice, setFuelPrice] = useState("");
+  const [result, setResult] = useState(null);
+
+  const calculateTrip = async () => {
+    try {
+      const response = await fetch("http://localhost:3000/calculate-trip", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          carName,
+          variant,
+          mileage: Number(mileage),
+          fuelPrice: fuelPrice ? Number(fuelPrice) : undefined,
+        }),
+      });
+
+      const data = await response.json();
+      setResult(data);
+    } catch (error) {
+      console.error("Error:", error);
+      alert("Failed to fetch trip cost.");
+    }
+  };
+
+  return (
+    <div style={{ padding: "20px", fontFamily: "Arial" }}>
+      <h1>Travel Cost Calculator</h1>
+
+      <input
+        placeholder="Car Name"
+        value={carName}
+        onChange={(e) => setCarName(e.target.value)}
+      />
+
+      <br /><br />
+
+      <input
+        placeholder="Variant"
+        value={variant}
+        onChange={(e) => setVariant(e.target.value)}
+      />
+
+      <br /><br />
+
+      <input
+        placeholder="Mileage (km/l)"
+        type="number"
+        value={mileage}
+        onChange={(e) => setMileage(e.target.value)}
+      />
+
+      <br /><br />
+
+      <input
+        placeholder="Fuel Price (Optional)"
+        type="number"
+        value={fuelPrice}
+        onChange={(e) => setFuelPrice(e.target.value)}
+      />
+
+      <br /><br />
+
+      <button onClick={calculateTrip}>Calculate</button>
+
+      <br /><br />
+
+      {result && (
+        <pre
+          style={{
+            background: "#eee",
+            padding: "10px",
+            borderRadius: "8px",
+            whiteSpace: "pre-wrap"
+          }}
+        >
+{JSON.stringify(result, null, 2)}
+        </pre>
+      )}
+    </div>
+  );
+}
+
+export default App;
